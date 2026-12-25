@@ -116,3 +116,29 @@
   - Added 7 view tests in `catalog/tests.py` (`CatalogViewTests`).
   - `manage.py check` reported `0` issues and `manage.py test` passed (`29/29` tests OK in 33.802s).
   - Committed and pushed to `origin/main`.
+
+## Step 5 — Shopping Cart
+
+- **Date:** 2026-12-25
+- **Prompt:**
+
+> Step 5 only: shopping cart.
+>
+> 1. "Add to cart" (with quantity) on the catalog cards and product detail page. Logged-out visitors are sent to log in, then back to the product they were viewing.
+> 2. Page "/cart/": each item with name, unit, current price, quantity, subtotal, update and remove buttons, plus the cart total in BDT. Show an empty-cart message with a link to the catalog.
+> 3. Adding the same product again increases its quantity. Quantity must be a whole number of at least 1 and never above stock. Out-of-stock or inactive products cannot be added. If stock drops or a product becomes inactive later, show a warning and leave it out of the total.
+> 4. All changes use POST with CSRF. Users can only see and change their own cart.
+> 5. Show the cart item count in the navbar.
+> 6. No checkout or payment yet.
+> 7. Add tests for all the rules above. Run check and all tests.
+> 8. If everything passes, update README.md with the current features and setup steps (install requirements, create .env, migrate, seed_products, createsuperuser, runserver), add this prompt and its result to PROMPTS.md, commit and push. Summarise briefly in simple words.
+
+- **Result:**
+  - Added `cart/views.py`, `cart/urls.py` (wired at `/cart/`), and `cart/context_processors.py` (registered in `config/settings.py`) for navbar cart item count.
+  - Added `templates/cart/cart_detail.html` showing each item's name, unit, current price (`৳`), quantity update form, remove button, subtotal, warnings for inactive/out-of-stock/over-stock items (excluded from total), cart total in BDT, and empty-cart state with a link to `/products/`. No checkout or payment added.
+  - Added **Add to cart** (with quantity) forms on `templates/catalog/product_list.html` and `templates/catalog/product_detail.html`; logged-out visitors are redirected to `/accounts/login/?next=/products/<id>/` and returned to the product after login.
+  - Enforced strict whole-number quantity validation (`>= 1`, `<= stock`), cumulative quantity checks on repeat adds, rejection of out-of-stock/inactive products, POST-only (`@require_POST`) + CSRF protection, and strict per-user cart isolation (`cart__user=request.user`).
+  - Updated navbar in `templates/base.html` with a Cart link and live item-count badge.
+  - Added 11 cart view/security tests in `cart/tests.py`. (`test_users_cannot_access_or_modify_other_users_cart` initially picked up Alice's unread flash message by reusing the same test `Client`; switching Bob to a separate `Client()` fixed it.)
+  - `manage.py check` reported `0` issues and `manage.py test` passed (`40/40` tests OK in 43.063s).
+  - Updated `README.md` with current features and full setup steps, updated `PROMPTS.md`, committed, and pushed to `origin/main`.

@@ -67,6 +67,46 @@
             {% endif %}
           </p>
         </div>
+
+        <div class="mt-6 border-t border-gray-200 pt-5">
+          {% if product.stock > 0 %}
+            <form method="post" action="{% url 'cart:add' product.pk %}" class="flex flex-wrap items-center gap-3">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <div>
+                <label for="id_detail_qty" class="block text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1">
+                  Quantity
+                </label>
+                <input
+                  id="id_detail_qty"
+                  type="number"
+                  name="quantity"
+                  min="1"
+                  max="{{ product.stock }}"
+                  step="1"
+                  value="1"
+                  class="w-24 rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                >
+              </div>
+              <div class="pt-5">
+                <button
+                  type="submit"
+                  class="rounded-lg bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 transition cursor-pointer"
+                >
+                  Add to cart
+                </button>
+              </div>
+            </form>
+          {% else %}
+            <button
+              type="button"
+              disabled
+              class="rounded-lg border border-gray-200 bg-gray-100 px-6 py-2.5 text-sm font-medium text-gray-400 cursor-not-allowed"
+            >
+              Out of stock
+            </button>
+          {% endif %}
+        </div>
       </div>
     </div>
   </div>

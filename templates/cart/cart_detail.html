@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}Your Cart — FreshMart{% endblock %}
+
+{% block content %}
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Your Shopping Cart</h1>
+      <p class="mt-1 text-sm text-gray-600">
+        Review quantities before checking out in a future step.
+      </p>
+    </div>
+    <a href="{% url 'catalog:product_list' %}" class="text-sm font-medium text-emerald-700 hover:text-emerald-800 hover:underline">
+      &larr; Continue shopping
+    </a>
+  </div>
+
+  {% if rows %}
+    {% if excluded_count %}
+      <div class="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">
+        {{ excluded_count }} item{{ excluded_count|pluralize }} in your cart
+        {% if excluded_count == 1 %}is{% else %}are{% endif %}
+        unavailable or exceed{% if excluded_count == 1 %}s{% endif %} current stock and
+        {% if excluded_count == 1 %}is{% else %}are{% endif %} excluded from your total.
+      </div>
+    {% endif %}
+
+    <div class="rounded-2xl bg-white border border-gray-200 shadow-sm overflow-hidden">
+      <div class="divide-y divide-gray-200">
+        {% for row in rows %}
+          <div class="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 {% if not row.included %}bg-amber-50/40{% endif %}">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                {% if row.item.product.is_active %}
+                  <a href="{% url 'catalog:product_detail' row.item.product.pk %}" class="text-base font-semibold text-gray-900 hover:text-emerald-700 transition">
+                    {{ row.item.product.name }}
+                  </a>
+                {% else %}
+                  <span class="text-base font-semibold text-gray-500">
+                    {{ row.item.product.name }}
+                  </span>
+                {% endif %}
+                <span class="text-xs text-gray-500">{{ row.item.product.unit }}</span>
+              </div>
+
+              <p class="mt-1 text-sm text-gray-600">
+                Unit price: <span class="font-medium text-gray-900">৳{{ row.item.product.price }}</span>
+                {% if row.item.product.is_active and row.item.product.stock > 0 %}
+                  <span class="ml-2 text-xs text-gray-500">({{ row.item.product.stock }} in stock)</span>
+                {% endif %}
+              </p>
+
+              {% if row.warning %}
+                <p class="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-800 inline-block">
+                  {{ row.warning }}
+                </p>
+              {% endif %}
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <form method="post" action="{% url 'cart:update' row.item.pk %}" class="flex items-center gap-2">
+                {% csrf_token %}
+                <label for="id_qty_{{ row.item.pk }}" class="sr-only">Quantity for {{ row.item.product.name }}</label>
+                <input
+                  id="id_qty_{{ row.item.pk }}"
+                  type="number"
+                  name="quantity"
+                  min="1"
+                  step="1"
+                  {% if row.item.product.is_active and row.item.product.stock > 0 %}max="{{ row.item.product.stock }}"{% endif %}
+                  value="{{ row.item.quantity }}"
+                  class="w-20 rounded-lg border border-gray-300 px-2.5 py-1.5 text-sm text-gray-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                >
+                <button
+                  type="submit"
+                  class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-100 transition cursor-pointer"
+                >
+                  Update
+                </button>
+              </form>
+
+              <div class="min-w-[6.5rem] text-right">
+                <p class="text-xs text-gray-500">Subtotal</p>
+                <p class="text-base font-bold {% if row.included %}text-gray-900{% else %}text-gray-400 line-through{% endif %}">
+                  ৳{{ row.subtotal }}
+                </p>
+                {% if not row.included %}
+                  <p class="text-[11px] font-medium text-amber-700">Excluded</p>
+                {% endif %}
+              </div>
+
+              <form method="post" action="{% url 'cart:remove' row.item.pk %}">
+                {% csrf_token %}
+                <button
+                  type="submit"
+                  class="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-100 transition cursor-pointer"
+                >
+                  Remove
+                </button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="border-t border-gray-200 bg-gray-50 px-4 sm:px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <span class="text-sm text-gray-600">
+          Cart total (available items only)
+        </span>
+        <span class="text-2xl font-bold text-gray-900">
+          ৳{{ cart_total }}
+        </span>
+      </div>
+    </div>
+  {% else %}
+    <div class="rounded-2xl bg-white border border-gray-200 p-10 text-center shadow-sm">
+      <h2 class="text-lg font-semibold text-gray-900">Your cart is empty</h2>
+      <p class="mt-2 text-sm text-gray-600">
+        Looks like you haven't added any groceries yet.
+      </p>
+      <a href="{% url 'catalog:product_list' %}" class="mt-4 inline-block rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 transition">
+        Browse products
+      </a>
+    </div>
+  {% endif %}
+{% endblock %}
