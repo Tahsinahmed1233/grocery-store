@@ -65,3 +65,28 @@
   - Added `accounts/views.py`, `accounts/urls.py`, `templates/accounts/signup.html`, and `templates/accounts/login.html` using Django's built-in `LoginView` and `LogoutView` (POST-only with CSRF).
   - Added view and security tests in `accounts/tests.py`: `manage.py check` reported `0` issues and `manage.py test` passed (`16/16` tests OK in 9.391s).
   - Committed and pushed to `origin/main`.
+
+## Step 3 — Admin Product Management Using Django Admin
+
+- **Date:** 2026-12-25
+- **Prompt:**
+
+> Step 3 only: admin product management using Django admin.
+>
+> 1. Users with role admin (not only superusers) must be able to view, add, edit and delete Category and Product in /admin/. Customers and logged-out visitors must not. Admins who are not superusers must not manage users.
+> 2. Product list: show name, category, price, stock, rating, is_active; search by name; filter by category and is_active; edit price, stock and is_active from the list. Auto-fill category slug from name.
+> 3. Deleting a category that has products must show a clear message, not crash.
+> 4. Add a command "manage.py seed_products" that creates 5 grocery categories and 25 products with realistic BDT prices, stock, units and varied ratings. Leave image_url empty. Running it twice must not create duplicates or overwrite my edits.
+> 5. Run the command once, add tests for permissions and the command, then run check and all tests.
+> 6. If everything passes, add this prompt and its result to PROMPTS.md, commit and push. Summarise briefly in simple words.
+
+- **Result:**
+  - Added `StoreAdminPermissionMixin` in `catalog/admin.py` so users with `role='admin'` (and superusers) can view, add, edit, and delete `Category` and `Product` in `/admin/`, while customers (even with `is_staff=True`) and logged-out visitors cannot.
+  - Restricted `accounts/admin.py` (`UserAdmin`) so only superusers can manage users; non-superuser admins cannot view, add, edit, or delete users.
+  - Updated `ProductAdmin` (`list_display=('name', 'category', 'price', 'stock', 'rating', 'is_active')`, `search_fields=('name',)`, `list_filter=('category', 'is_active')`, `list_editable=('price', 'stock', 'is_active')`) and kept `prepopulated_fields={'slug': ('name',)}` on `CategoryAdmin`.
+  - Handled protected category deletion in `CategoryAdmin` (`delete_view`, `delete_model`, `delete_queryset`) so attempting to delete a category with products shows a clear error message instead of crashing.
+  - Added `catalog/management/commands/seed_products.py` using `get_or_create` to seed 5 grocery categories and 25 products with realistic BDT prices, stock, units, varied ratings (3.8–4.9), and empty `image_url`, without duplicating or overwriting edits on re-run.
+  - Ran `manage.py seed_products` (created 5 categories, 25 products).
+  - Added permission, protected-delete, admin config, and `seed_products` idempotency tests in `catalog/tests.py`.
+  - `manage.py check` reported `0` issues and `manage.py test` passed (`22/22` tests OK in 25.380s).
+  - Committed and pushed to `origin/main`.
