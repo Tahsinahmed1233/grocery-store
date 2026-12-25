@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}FreshMart — Smart Grocery Delivery{% endblock %}</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="min-h-screen flex flex-col bg-gray-50 text-gray-900">
+  <header class="bg-white border-b border-gray-200 shadow-sm">
+    <nav class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <a href="{% url 'home' %}" class="text-xl font-bold tracking-tight text-emerald-700 hover:text-emerald-800">
+        FreshMart
+      </a>
+
+      <div class="flex flex-wrap items-center gap-3 text-sm">
+        {% if user.is_authenticated %}
+          {% if user.role == 'admin' %}
+            <a href="{% url 'admin:index' %}" class="rounded-lg bg-amber-100 px-3 py-1.5 font-medium text-amber-900 hover:bg-amber-200 transition">
+              Manage store
+            </a>
+          {% endif %}
+          <span class="text-gray-700 font-medium">
+            {{ user.username }}
+          </span>
+          <form method="post" action="{% url 'accounts:logout' %}" class="inline">
+            {% csrf_token %}
+            <button type="submit" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-100 transition cursor-pointer">
+              Log out
+            </button>
+          </form>
+        {% else %}
+          <a href="{% url 'accounts:login' %}" class="rounded-lg border border-gray-300 px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-100 transition">
+            Log in
+          </a>
+          <a href="{% url 'accounts:signup' %}" class="rounded-lg bg-emerald-600 px-3 py-1.5 font-medium text-white hover:bg-emerald-700 transition">
+            Sign up
+          </a>
+        {% endif %}
+      </div>
+    </nav>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+    {% if messages %}
+      <div class="mb-6 space-y-2" role="status" aria-live="polite">
+        {% for message in messages %}
+          <div class="rounded-lg border px-4 py-3 text-sm font-medium
+            {% if message.tags == 'error' %}
+              bg-red-50 border-red-200 text-red-800
+            {% elif message.tags == 'warning' %}
+              bg-amber-50 border-amber-200 text-amber-800
+            {% elif message.tags == 'success' %}
+              bg-emerald-50 border-emerald-200 text-emerald-800
+            {% else %}
+              bg-blue-50 border-blue-200 text-blue-800
+            {% endif %}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="border-t border-gray-200 bg-white py-4 text-center text-xs text-gray-500">
+    &copy; FreshMart &mdash; Smart Grocery Delivery Platform
+  </footer>
+</body>
+</html>

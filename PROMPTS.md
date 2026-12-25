@@ -41,3 +41,27 @@
   - Added model tests across `accounts`, `catalog`, and `cart`: `manage.py check` reported `0` issues and `manage.py test` passed (`11/11` tests OK).
   - Created `.gitignore`, `README.md`, and `PROMPTS.md`.
   - Initialized Git on branch `main`, added remote `origin`, verified `.env`, `venv`, and `db.sqlite3` were not staged, committed, and pushed to GitHub.
+
+## Step 2 — Accounts Pages for Customer and Admin Roles
+
+- **Date:** 2026-12-25
+- **Prompt:**
+
+> Step 2 only: accounts pages for customer and admin roles.
+>
+> 1. Add a shared templates/base.html styled with Tailwind (CDN browser script), mobile friendly, with a navbar: store name, and either Sign up / Log in, or the username and a Log out button. Show Django messages.
+> 2. Add a simple home page at "/".
+> 3. Using Django's built-in auth, add sign up, log in and log out. Log out must use POST with CSRF.
+> 4. Public sign up always creates a customer. It must be impossible to get the admin role or staff access through it, even by editing the request.
+> 5. Show a "Manage store" link to /admin/ only to users with role admin.
+> 6. Add tests for sign up, log in, log out, the role protection and link visibility. Run check and all tests.
+> 7. If everything passes, add this prompt and its result to PROMPTS.md, commit and push. Then tell me briefly in simple words what you did and how to start the server.
+
+- **Result:**
+  - Configured `TEMPLATES[0]['DIRS']` and auth redirect settings in `config/settings.py`.
+  - Added mobile-friendly `templates/base.html` using Tailwind CSS browser script CDN (`@tailwindcss/browser@4`), responsive navbar (store name `FreshMart`, `Sign up`/`Log in` or `username` + POST/CSRF `Log out` button), conditional `Manage store` link (`/admin/`) shown only when `user.role == 'admin'`, and Django messages display.
+  - Added `templates/home.html` mapped at `/`.
+  - Added `accounts/forms.py` (`SignUpForm` exposing only `username`, `email`, and passwords, and explicitly forcing `role=customer`, `is_staff=False`, `is_superuser=False` on save; plus `LoginForm`).
+  - Added `accounts/views.py`, `accounts/urls.py`, `templates/accounts/signup.html`, and `templates/accounts/login.html` using Django's built-in `LoginView` and `LogoutView` (POST-only with CSRF).
+  - Added view and security tests in `accounts/tests.py`: `manage.py check` reported `0` issues and `manage.py test` passed (`16/16` tests OK in 9.391s).
+  - Committed and pushed to `origin/main`.

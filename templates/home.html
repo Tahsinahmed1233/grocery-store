@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Home — FreshMart{% endblock %}
+
+{% block content %}
+  <section class="rounded-2xl bg-white border border-gray-200 p-8 sm:p-12 shadow-sm">
+    <div class="max-w-2xl">
+      <p class="text-sm font-semibold uppercase tracking-wide text-emerald-600">
+        Smart Grocery Delivery
+      </p>
+      <h1 class="mt-2 text-3xl sm:text-4xl font-bold text-gray-900">
+        Fresh groceries delivered right to your door.
+      </h1>
+      <p class="mt-4 text-base text-gray-600">
+        Browse daily essentials, manage your cart, and enjoy fast local delivery.
+      </p>
+
+      <div class="mt-6 flex flex-wrap gap-3">
+        {% if user.is_authenticated %}
+          <p class="rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-2 text-sm text-emerald-900">
+            Signed in as <strong>{{ user.username }}</strong>.
+          </p>
+          {% if user.role == 'admin' %}
+            <a href="{% url 'admin:index' %}" class="rounded-lg bg-amber-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-amber-700 transition">
+              Manage store
+            </a>
+          {% endif %}
+        {% else %}
+          <a href="{% url 'accounts:signup' %}" class="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 transition">
+            Create an account
+          </a>
+          <a href="{% url 'accounts:login' %}" class="rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100 transition">
+            Log in
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+{% endblock %}
