@@ -142,3 +142,24 @@
   - Added 11 cart view/security tests in `cart/tests.py`. (`test_users_cannot_access_or_modify_other_users_cart` initially picked up Alice's unread flash message by reusing the same test `Client`; switching Bob to a separate `Client()` fixed it.)
   - `manage.py check` reported `0` issues and `manage.py test` passed (`40/40` tests OK in 43.063s).
   - Updated `README.md` with current features and full setup steps, updated `PROMPTS.md`, committed, and pushed to `origin/main`.
+
+## Final Check
+
+- **Date:** 2026-12-25
+- **Prompt:**
+
+> Final check only. Do not add features.
+>
+> 1. Clone https://github.com/Tahsinahmed1233/grocery-store into a new temporary folder outside this project.
+> 2. In that copy, follow README.md exactly: create a venv, install requirements, create .env from .env.example with a new key, migrate, seed_products, check and test. Skip createsuperuser.
+> 3. Check the Git history for any committed .env, database, password or secret key. Do not print secret values.
+> 4. Check that PROMPTS.md has the prompts for steps 1 to 5.
+> 5. Fix only real problems you find, in this project folder. Then add this prompt and its result to PROMPTS.md, commit and push.
+> 6. Tell me in simple words what passed and what you fixed. Tell me the temporary folder's path so I can delete it.
+
+- **Result:**
+  - Cloned `https://github.com/Tahsinahmed1233/grocery-store.git` into `C:\Users\Asus\AppData\Local\Temp\grocery-store-check`.
+  - Followed `README.md` setup steps (skipping `createsuperuser` and `runserver`): created `venv`, installed pinned `requirements.txt`, created `.env` from `.env.example` with a new random `SECRET_KEY` (not printed), ran `migrate` (all OK), `seed_products` (`5` categories, `25` products), `check` (`0` issues), and `test` (`40/40` passed in 62.768s).
+  - Audited all 5 Git commits: `0` hits for `.env`, database files, `venv/`, `__pycache__/`, `django-insecure-`, hardcoded `SECRET_KEY`, private keys, or GitHub tokens. The only `password=` occurrences are dummy test user passwords in `accounts/tests.py`, `cart/tests.py`, and `catalog/tests.py`.
+  - Verified `PROMPTS.md` contains exact prompts, dates, and results for Steps 1 through 5.
+  - No issues found and no code fixes required. Updated `PROMPTS.md`, committed, and pushed to `origin/main`.
