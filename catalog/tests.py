@@ -266,3 +266,186 @@ class SeedProductsCommandTests(TestCase):
         self.assertEqual(first_product.price, Decimal('999.00'))
         self.assertEqual(first_product.stock, 7)
         self.assertEqual(first_product.rating, Decimal('3.25'))
+
+
+class CatalogViewTests(TestCase):
+    def setUp(self):
+        self.fruits = Category.objects.create(name='Fruits', slug='fruits')
+        self.dairy = Category.objects.create(name='Dairy', slug='dairy')
+
+        self.apple = Product.objects.create(
+            category=self.fruits,
+            name='Red Apple',
+            description='Crisp Himalayan orchard fruit',
+            unit='1 kg',
+            price=Decimal('220.00'),
+            stock=15,
+            rating=Decimal('4.70'),
+            image_url='',
+            is_active=True,
+        )
+        self.mango = Product.objects.create(
+            category=self.fruits,
+            name='Sweet Mango',
+            description='Juicy Rajshahi summer treat',
+            unit='1 kg',
+            price=Decimal('160.00'),
+            stock=0,
+            rating=Decimal('4.20'),
+            image_url='',
+            is_active=True,
+        )
+        self.milk = Product.objects.create(
+            category=self.dairy,
+            name='Fresh Milk',
+            description='Organic full cream bottle',
+            unit='1 liter',
+            price=Decimal('110.00'),
+            stock=25,
+            rating=Decimal('3.80'),
+            image_url='',
+            is_active=True,
+        )
+        self.hidden = Product.objects.create(
+            category=self.dairy,
+            name='Inactive Cheese',
+            description='Should never be shown',
+            unit='200 g',
+            price=Decimal('300.00'),
+            stock=10,
+            rating=Decimal('4.90'),
+            is_active=False,
+        )
+
+    def test_catalog_open_to_everyone_and_links_present(self):
+        home_resp = self.client.get(reverse('home'))
+        self.assertContains(home_resp, reverse('catalog:product_list'))
+
+        resp = self.client.get(reverse('catalog:product_list'))
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, 'Red Apple')
+        self.assertContains(resp, 'Sweet Mango')
+        self.assertContains(resp, 'Fresh Milk')
+        self.assertNotContains(resp, 'Inactive Cheese')
+        self.assertContains(resp, '৳220.00')
+        self.assertContains(resp, 'In stock')
+        self.assertContains(resp, 'Out of stock')
+        self.assertContains(resp, 'No image')
+        self.assertContains(resp, '3 products found')
+
+    def test_search_by_name_and_description(self):
+        by_name = self.client.get(reverse('catalog:product_list'), {'q': 'Mango'})
+        self.assertContains(by_name, 'Sweet Mango')
+        self.assertNotContains(by_name, 'Red Apple')
+        self.assertContains(by_name, 'value="Mango"')
+
+        by_desc = self.client.get(reverse('catalog:product_list'), {'q': 'orchard'})
+        self.assertContains(by_desc, 'Red Apple')
+        self.assertNotContains(by_desc, 'Fresh Milk')
+
+    def test_individual_filters(self):
+        by_cat = self.client.get(reverse('catalog:product_list'), {'category': 'dairy'})
+        self.assertContains(by_cat, 'Fresh Milk')
+        self.assertNotContains(by_cat, 'Red Apple')
+
+        by_min_price = self.client.get(reverse('catalog:product_list'), {'min_price': '150'})
+        self.assertContains(by_min_price, 'Red Apple')
+        self.assertContains(by_min_price, 'Sweet Mango')
+        self.assertNotContains(by_min_price, 'Fresh Milk')
+
+        by_max_price = self.client.get(reverse('catalog:product_list'), {'max_price': '160'})
+        self.assertContains(by_max_price, 'Sweet Mango')
+        self.assertContains(by_max_price, 'Fresh Milk')
+        self.assertNotContains(by_max_price, 'Red Apple')
+
+        by_rating = self.client.get(reverse('catalog:product_list'), {'min_rating': '4.5'})
+        self.assertContains(by_rating, 'Red Apple')
+        self.assertNotContains(by_rating, 'Sweet Mango')
+        self.assertNotContains(by_rating, 'Fresh Milk')
+
+    def test_combined_filters_and_empty_state(self):
+        resp = self.client.get(
+            reverse('catalog:product_list'),
+            {
+                'q': 'Rajshahi',
+                'category': 'fruits',
+                'min_price': '150',
+                'max_price': '200',
+                'min_rating': '4.0',
+            },
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, '1 product found')
+        self.assertContains(resp, 'Sweet Mango')
+        self.assertNotContains(resp, 'Red Apple')
+        self.assertContains(resp, 'Clear filters')
+        self.assertContains(resp, 'value="Rajshahi"')
+        self.assertContains(resp, 'value="150"')
+        self.assertContains(resp, 'value="200"')
+        self.assertContains(resp, 'value="4.0"')
+
+        empty_resp = self.client.get(reverse('catalog:product_list'), {'q': 'zzz-not-here'})
+        self.assertEqual(empty_resp.status_code, 200)
+        self.assertContains(empty_resp, 'No products found')
+        self.assertContains(empty_resp, '0 products found')
+
+    def test_invalid_filter_values_are_ignored(self):
+        resp = self.client.get(
+            reverse('catalog:product_list'),
+            {
+                'category': 'unknown-cat',
+                'min_price': 'abc',
+                'max_price': 'NaN',
+                'min_rating': 'Infinity',
+                'page': 'bad',
+            },
+        )
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, '3 products found')
+
+        resp_neg = self.client.get(
+            reverse('catalog:product_list'),
+            {'min_price': '-10', 'max_price': '-1', 'min_rating': '6'},
+        )
+        self.assertEqual(resp_neg.status_code, 200)
+        self.assertContains(resp_neg, '3 products found')
+
+    def test_pagination_twelve_per_page_and_preserves_filters(self):
+        for i in range(15):
+            Product.objects.create(
+                category=self.fruits,
+                name=f'Extra Fruit {i:02d}',
+                description='Bulk seasonal item',
+                unit='1 kg',
+                price=Decimal('100.00'),
+                stock=10,
+                rating=Decimal('4.00'),
+                is_active=True,
+            )
+
+        page1 = self.client.get(
+            reverse('catalog:product_list'),
+            {'category': 'fruits', 'min_price': '50'},
+        )
+        self.assertEqual(page1.status_code, 200)
+        self.assertEqual(len(page1.context['page_obj'].object_list), 12)
+        self.assertEqual(page1.context['total_results'], 17)
+        self.assertContains(page1, 'category=fruits&amp;min_price=50&amp;page=2')
+
+        page2 = self.client.get(
+            reverse('catalog:product_list'),
+            {'category': 'fruits', 'min_price': '50', 'page': '2'},
+        )
+        self.assertEqual(page2.status_code, 200)
+        self.assertEqual(len(page2.context['page_obj'].object_list), 5)
+        self.assertContains(page2, 'category=fruits&amp;min_price=50&amp;page=1')
+
+    def test_product_detail_active_and_inactive_404(self):
+        ok_resp = self.client.get(reverse('catalog:product_detail', args=[self.apple.pk]))
+        self.assertEqual(ok_resp.status_code, 200)
+        self.assertContains(ok_resp, 'Red Apple')
+        self.assertContains(ok_resp, 'Crisp Himalayan orchard fruit')
+        self.assertContains(ok_resp, '৳220.00')
+
+        not_found = self.client.get(reverse('catalog:product_detail', args=[self.hidden.pk]))
+        self.assertEqual(not_found.status_code, 404)

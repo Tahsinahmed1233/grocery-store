@@ -90,3 +90,29 @@
   - Added permission, protected-delete, admin config, and `seed_products` idempotency tests in `catalog/tests.py`.
   - `manage.py check` reported `0` issues and `manage.py test` passed (`22/22` tests OK in 25.380s).
   - Committed and pushed to `origin/main`.
+
+## Step 4 — Customer Product Catalog
+
+- **Date:** 2026-12-25
+- **Prompt:**
+
+> Step 4 only: customer product catalog.
+>
+> 1. Page "/products/", open to everyone, showing active products as responsive Tailwind cards: name, category, unit, price in BDT (৳), rating, in stock / out of stock, and a placeholder if image_url is empty.
+> 2. Search by name or description. Filter by category, minimum price, maximum price and minimum rating. All combine, use GET parameters and keep their values in the form. Add a "Clear filters" link.
+> 3. Paginate 12 per page and keep the filters when changing pages. Show the result count and a "No products found" message.
+> 4. Ignore invalid filter values (text, negative, NaN, unknown category) instead of crashing.
+> 5. Product detail page at "/products/<id>/"; inactive products return 404.
+> 6. Link the catalog from the navbar and home page.
+> 7. Add tests for each filter, combined filters, invalid values, pagination and inactive products. Run check and all tests.
+> 8. If everything passes, add this prompt and its result to PROMPTS.md, commit and push. Summarise briefly in simple words.
+
+- **Result:**
+  - Added `catalog/views.py` and `catalog/urls.py` wired at `/products/` in `config/urls.py`.
+  - Implemented public `product_list` showing active products only (`is_active=True`) with combined GET filters (`q` searching name/description, `category` by slug, `min_price`, `max_price`, `min_rating`), safe parsing that ignores invalid values (text, negative, NaN/Infinity, out-of-range rating, unknown category), 12-per-page pagination preserving active filters, result count, and form value persistence.
+  - Implemented public `product_detail` at `/products/<id>/` returning 404 for inactive products.
+  - Created responsive Tailwind templates `templates/catalog/product_list.html` (cards with BDT `৳` price, rating, stock badge, empty-image placeholder, filter form, `Clear filters` link, pagination, and `No products found` state) and `templates/catalog/product_detail.html`.
+  - Linked `/products/` from the navbar (`templates/base.html`) and home page (`templates/home.html`).
+  - Added 7 view tests in `catalog/tests.py` (`CatalogViewTests`).
+  - `manage.py check` reported `0` issues and `manage.py test` passed (`29/29` tests OK in 33.802s).
+  - Committed and pushed to `origin/main`.

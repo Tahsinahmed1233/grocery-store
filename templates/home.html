@@ -16,6 +16,9 @@
       </p>
 
       <div class="mt-6 flex flex-wrap gap-3">
+        <a href="{% url 'catalog:product_list' %}" class="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 transition">
+          Browse products
+        </a>
         {% if user.is_authenticated %}
           <p class="rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-2 text-sm text-emerald-900">
             Signed in as <strong>{{ user.username }}</strong>.
@@ -26,7 +29,7 @@
             </a>
           {% endif %}
         {% else %}
-          <a href="{% url 'accounts:signup' %}" class="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 transition">
+          <a href="{% url 'accounts:signup' %}" class="rounded-lg border border-emerald-600 bg-white px-5 py-2.5 text-sm font-medium text-emerald-700 hover:bg-emerald-50 transition">
             Create an account
           </a>
           <a href="{% url 'accounts:login' %}" class="rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100 transition">

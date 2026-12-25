@@ -14,6 +14,9 @@
       </a>
 
       <div class="flex flex-wrap items-center gap-3 text-sm">
+        <a href="{% url 'catalog:product_list' %}" class="rounded-lg px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-100 transition">
+          Products
+        </a>
         {% if user.is_authenticated %}
           {% if user.role == 'admin' %}
             <a href="{% url 'admin:index' %}" class="rounded-lg bg-amber-100 px-3 py-1.5 font-medium text-amber-900 hover:bg-amber-200 transition">
